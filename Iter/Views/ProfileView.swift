@@ -10,15 +10,23 @@ import SwiftUI
 struct ProfileView: View {
     @ObservedObject var tripStore: TripStore
     
-    var body: some View {
-        let backgroundGradient = LinearGradient(
+    private var backgroundGradient: LinearGradient {
+        LinearGradient(
             gradient: Gradient(colors: [Color(.systemBackground), Color.blue.opacity(0.02)]),
             startPoint: .top,
             endPoint: .bottom
         )
-        
-        let completedTripsCount = tripStore.trips.filter { $0.isCompleted }.count
-        let totalTasksCount = tripStore.trips.flatMap { $0.tasks }.count
+    }
+    
+    private var completedTripsCount: Int {
+        tripStore.trips.filter { $0.isCompleted }.count
+    }
+    
+    private var totalTasksCount: Int {
+        tripStore.trips.flatMap { $0.tasks }.count
+    }
+    
+    var body: some View {
         
         NavigationView {
             ScrollView {
@@ -75,6 +83,7 @@ struct ProfileView: View {
                                     .foregroundColor(.secondary)
                             }
                             
+// 模拟网络请求延迟
                             VStack(spacing: 4) {
                                 Text("\(totalTasksCount)")
                                     .font(.title2)
