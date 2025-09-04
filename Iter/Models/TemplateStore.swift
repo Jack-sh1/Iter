@@ -292,7 +292,7 @@ class TemplateStore: ObservableObject {
         isLoading = true
         
         // 异步加载默认模板
-        Task { @MainActor in
+        Swift.Task { @MainActor in
             await loadDefaultTemplates()
             self.isLoading = false
         }
