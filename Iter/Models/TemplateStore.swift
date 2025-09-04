@@ -7,6 +7,7 @@
 
 import Foundation
 import SwiftUI
+import _Concurrency
 
 // MARK: - 模板存储管理类
 @MainActor
@@ -292,7 +293,7 @@ class TemplateStore: ObservableObject {
         isLoading = true
         
         // 异步加载默认模板
-        Swift.Task { @MainActor in
+        Task { @MainActor in
             await loadDefaultTemplates()
             self.isLoading = false
         }
