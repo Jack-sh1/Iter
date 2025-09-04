@@ -293,7 +293,7 @@ class TemplateStore: ObservableObject {
         isLoading = true
         
         // 异步加载默认模板
-        Task { @MainActor in
+        _Concurrency.Task { @MainActor in
             await loadDefaultTemplates()
             self.isLoading = false
         }
