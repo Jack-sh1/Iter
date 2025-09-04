@@ -301,10 +301,7 @@ class TemplateStore: ObservableObject {
     /// 异步加载默认模板
     private func loadDefaultTemplates() async {
         let defaultTemplates = createDefaultTemplates()
-        
-        await MainActor.run {
-            self.addTemplates(defaultTemplates)
-        }
+        self.addTemplates(defaultTemplates)
     }
     
     /// 创建默认模板数据
