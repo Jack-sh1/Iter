@@ -13,12 +13,15 @@ struct Trip: Identifiable, Codable {
     var departureDate: Date
     var returnDate: Date
     var createdAt: Date
+    var tasks: [Task]
+    var isCompleted: Bool = false
     
     init(destination: String, departureDate: Date, returnDate: Date) {
         self.destination = destination
         self.departureDate = departureDate
         self.returnDate = returnDate
         self.createdAt = Date()
+        self.tasks = TaskTemplateGenerator.generateTasks(for: destination)
     }
     
     // 计算行程天数

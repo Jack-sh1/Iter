@@ -16,6 +16,8 @@ struct CreateTripView: View {
     @State private var returnDate = Date().addingTimeInterval(7 * 24 * 60 * 60) // 默认7天后
     @State private var showingAlert = false
     @State private var alertMessage = ""
+    @State private var showTripAxis = false
+    @State private var createdTrip: Trip? = nil
     
     // 热门目的地选项
     private let popularDestinations = [
@@ -26,155 +28,253 @@ struct CreateTripView: View {
     
     var body: some View {
         NavigationView {
-            ScrollView {
-                VStack(spacing: 24) {
-                    // 标题区域
-                    VStack(spacing: 8) {
-                        Image(systemName: "airplane.departure")
-                            .font(.system(size: 50))
-                            .foregroundColor(.blue)
-                        
-                        Text("创建新行程")
-                            .font(.title)
-                            .fontWeight(.bold)
-                        
-                        Text("填写行程信息，开始你的旅行规划")
-                            .font(.subheadline)
-                            .foregroundColor(.secondary)
-                            .multilineTextAlignment(.center)
-                    }
-                    .padding(.top, 20)
-                    
-                    VStack(spacing: 20) {
-                        // 目的地输入
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("目的地")
-                                .font(.headline)
-                                .foregroundColor(.primary)
+            GeometryReader { geometry in
+                ScrollView {
+                    VStack(spacing: 0) {
+                        // 顶部标题区域
+                        VStack(spacing: 16) {
+                            Spacer(minLength: 40)
                             
-                            TextField("请输入目的地", text: $destination)
-                                .textFieldStyle(RoundedBorderTextFieldStyle())
-                                .font(.body)
-                            
-                            // 热门目的地选择
-                            Text("热门目的地")
-                                .font(.subheadline)
-                                .foregroundColor(.secondary)
-                                .padding(.top, 8)
-                            
-                            LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 2), spacing: 8) {
-                                ForEach(popularDestinations, id: \.self) { dest in
-                                    Button(action: {
-                                        destination = dest
-                                    }) {
-                                        Text(dest)
-                                            .font(.caption)
-                                            .padding(.horizontal, 12)
-                                            .padding(.vertical, 8)
-                                            .background(destination == dest ? Color.blue : Color.gray.opacity(0.2))
-                                            .foregroundColor(destination == dest ? .white : .primary)
-                                            .clipShape(Capsule())
-                                    }
-                                }
-                            }
-                        }
-                        
-                        // 出发日期
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("出发日期")
-                                .font(.headline)
-                                .foregroundColor(.primary)
-                            
-                            DatePicker(
-                                "出发日期",
-                                selection: $departureDate,
-                                in: Date()...,
-                                displayedComponents: .date
-                            )
-                            .datePickerStyle(CompactDatePickerStyle())
-                            .onChange(of: departureDate) { newValue in
-                                // 确保返程日期不早于出发日期
-                                if returnDate < newValue {
-                                    returnDate = newValue.addingTimeInterval(24 * 60 * 60)
-                                }
-                            }
-                        }
-                        
-                        // 返程日期
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("返程日期")
-                                .font(.headline)
-                                .foregroundColor(.primary)
-                            
-                            DatePicker(
-                                "返程日期",
-                                selection: $returnDate,
-                                in: departureDate...,
-                                displayedComponents: .date
-                            )
-                            .datePickerStyle(CompactDatePickerStyle())
-                        }
-                        
-                        // 行程信息预览
-                        if !destination.isEmpty {
-                            VStack(alignment: .leading, spacing: 8) {
-                                Text("行程预览")
-                                    .font(.headline)
-                                    .foregroundColor(.primary)
-                                
-                                HStack {
-                                    VStack(alignment: .leading, spacing: 4) {
-                                        Text(destination)
-                                            .font(.title3)
-                                            .fontWeight(.semibold)
-                                        
-                                        let formatter = DateFormatter()
-                                        let _ = formatter.dateFormat = "MM月dd日"
-                                        Text("\(formatter.string(from: departureDate)) - \(formatter.string(from: returnDate))")
-                                            .font(.subheadline)
-                                            .foregroundColor(.secondary)
-                                    }
+                            // 图标和标题
+                            VStack(spacing: 12) {
+                                ZStack {
+                                    Circle()
+                                        .fill(LinearGradient(
+                                            gradient: Gradient(colors: [Color.blue.opacity(0.1), Color.blue.opacity(0.05)]),
+                                            startPoint: .topLeading,
+                                            endPoint: .bottomTrailing
+                                        ))
+                                        .frame(width: 80, height: 80)
                                     
-                                    Spacer()
-                                    
-                                    let duration = Calendar.current.dateComponents([.day], from: departureDate, to: returnDate).day! + 1
-                                    Text("\(duration)天")
-                                        .font(.title2)
-                                        .fontWeight(.bold)
+                                    Image(systemName: "airplane.departure")
+                                        .font(.system(size: 32, weight: .medium))
                                         .foregroundColor(.blue)
                                 }
-                                .padding(16)
-                                .background(Color.blue.opacity(0.1))
-                                .clipShape(RoundedRectangle(cornerRadius: 12))
+                                
+                                VStack(spacing: 6) {
+                                    Text("创建新行程")
+                                        .font(.title)
+                                        .fontWeight(.bold)
+                                        .foregroundColor(.primary)
+                                    
+                                    Text("填写基本信息，开始你的旅行规划")
+                                        .font(.subheadline)
+                                        .foregroundColor(.secondary)
+                                        .multilineTextAlignment(.center)
+                                }
                             }
+                            
+                            Spacer(minLength: 40)
                         }
+                        .frame(maxWidth: .infinity)
+                        .background(
+                            LinearGradient(
+                                gradient: Gradient(colors: [Color(.systemBackground), Color.blue.opacity(0.02)]),
+                                startPoint: .top,
+                                endPoint: .bottom
+                            )
+                        )
+                        
+                        // 表单区域
+                        VStack(spacing: 24) {
+                            // 目的地输入卡片
+                            VStack(alignment: .leading, spacing: 16) {
+                                HStack {
+                                    Image(systemName: "location.fill")
+                                        .foregroundColor(.blue)
+                                        .font(.title3)
+                                    Text("目的地")
+                                        .font(.title3)
+                                        .fontWeight(.semibold)
+                                        .foregroundColor(.primary)
+                                }
+                                
+                                TextField("请输入目的地城市", text: $destination)
+                                    .font(.body)
+                                    .padding(16)
+                                    .background(Color(.systemGray6))
+                                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 12)
+                                            .stroke(destination.isEmpty ? Color.clear : Color.blue.opacity(0.3), lineWidth: 1)
+                                    )
+                                
+                                // 热门目的地快选
+                                VStack(alignment: .leading, spacing: 12) {
+                                    Text("热门目的地")
+                                        .font(.subheadline)
+                                        .fontWeight(.medium)
+                                        .foregroundColor(.secondary)
+                                    
+                                    LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 3), spacing: 8) {
+                                        ForEach(popularDestinations.prefix(6), id: \.self) { dest in
+                                            Button(action: {
+                                                destination = dest
+                                            }) {
+                                                Text(dest.components(separatedBy: ",").first ?? dest)
+                                                    .font(.caption)
+                                                    .fontWeight(.medium)
+                                                    .padding(.horizontal, 12)
+                                                    .padding(.vertical, 8)
+                                                    .background(destination == dest ? Color.blue : Color(.systemGray5))
+                                                    .foregroundColor(destination == dest ? .white : .primary)
+                                                    .clipShape(Capsule())
+                                            }
+                                            .buttonStyle(PlainButtonStyle())
+                                        }
+                                    }
+                                }
+                            }
+                            .padding(20)
+                            .background(Color(.systemBackground))
+                            .clipShape(RoundedRectangle(cornerRadius: 16))
+                            .shadow(color: .black.opacity(0.05), radius: 8, x: 0, y: 2)
+                            
+                            // 日期选择卡片
+                            VStack(alignment: .leading, spacing: 20) {
+                                HStack {
+                                    Image(systemName: "calendar")
+                                        .foregroundColor(.blue)
+                                        .font(.title3)
+                                    Text("行程日期")
+                                        .font(.title3)
+                                        .fontWeight(.semibold)
+                                        .foregroundColor(.primary)
+                                }
+                                
+                                VStack(spacing: 16) {
+                                    // 出发日期
+                                    VStack(alignment: .leading, spacing: 8) {
+                                        Text("出发日期")
+                                            .font(.subheadline)
+                                            .fontWeight(.medium)
+                                            .foregroundColor(.secondary)
+                                        
+                                        DatePicker(
+                                            "出发日期",
+                                            selection: $departureDate,
+                                            in: Date()...,
+                                            displayedComponents: .date
+                                        )
+                                        .datePickerStyle(CompactDatePickerStyle())
+                                        .padding(12)
+                                        .background(Color(.systemGray6))
+                                        .clipShape(RoundedRectangle(cornerRadius: 10))
+                                        .onChange(of: departureDate) { newValue in
+                                            if returnDate < newValue {
+                                                returnDate = newValue.addingTimeInterval(24 * 60 * 60)
+                                            }
+                                        }
+                                    }
+                                    
+                                    // 返程日期
+                                    VStack(alignment: .leading, spacing: 8) {
+                                        Text("返程日期")
+                                            .font(.subheadline)
+                                            .fontWeight(.medium)
+                                            .foregroundColor(.secondary)
+                                        
+                                        DatePicker(
+                                            "返程日期",
+                                            selection: $returnDate,
+                                            in: departureDate...,
+                                            displayedComponents: .date
+                                        )
+                                        .datePickerStyle(CompactDatePickerStyle())
+                                        .padding(12)
+                                        .background(Color(.systemGray6))
+                                        .clipShape(RoundedRectangle(cornerRadius: 10))
+                                    }
+                                }
+                                
+                                // 行程时长显示
+                                if !destination.isEmpty {
+                                    let duration = Calendar.current.dateComponents([.day], from: departureDate, to: returnDate).day! + 1
+                                    HStack {
+                                        Image(systemName: "clock.fill")
+                                            .foregroundColor(.orange)
+                                        Text("行程时长: \(duration) 天")
+                                            .font(.subheadline)
+                                            .fontWeight(.medium)
+                                        Spacer()
+                                        Text(destination)
+                                            .font(.subheadline)
+                                            .fontWeight(.medium)
+                                            .foregroundColor(.blue)
+                                    }
+                                    .padding(12)
+                                    .background(Color.orange.opacity(0.1))
+                                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                                }
+                            }
+                            .padding(20)
+                            .background(Color(.systemBackground))
+                            .clipShape(RoundedRectangle(cornerRadius: 16))
+                            .shadow(color: .black.opacity(0.05), radius: 8, x: 0, y: 2)
+                            
+                            Spacer(minLength: 30)
+                        }
+                        .padding(.horizontal, 20)
+                        .padding(.top, 20)
                     }
-                    .padding(.horizontal, 20)
+                }
+                
+                // 底部固定按钮
+                VStack {
+                    Spacer()
                     
-                    Spacer(minLength: 20)
-                    
-                    // 创建按钮
-                    Button(action: createTrip) {
-                        Text("生成我的行程轴")
-                            .font(.headline)
-                            .fontWeight(.semibold)
+                    VStack(spacing: 16) {
+                        Button(action: createTrip) {
+                            HStack {
+                                Image(systemName: "sparkles")
+                                    .font(.headline)
+                                Text("生成我的行程轴")
+                                    .font(.headline)
+                                    .fontWeight(.semibold)
+                            }
                             .foregroundColor(.white)
                             .frame(maxWidth: .infinity)
-                            .frame(height: 50)
-                            .background(isFormValid ? Color.blue : Color.gray)
-                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                            .frame(height: 56)
+                            .background(
+                                LinearGradient(
+                                    gradient: Gradient(colors: isFormValid ? [Color.blue, Color.blue.opacity(0.8)] : [Color.gray, Color.gray.opacity(0.8)]),
+                                    startPoint: .leading,
+                                    endPoint: .trailing
+                                )
+                            )
+                            .clipShape(RoundedRectangle(cornerRadius: 16))
+                            .shadow(color: isFormValid ? .blue.opacity(0.3) : .clear, radius: 8, x: 0, y: 4)
+                        }
+                        .disabled(!isFormValid)
+                        .scaleEffect(isFormValid ? 1.0 : 0.98)
+                        .animation(.easeInOut(duration: 0.2), value: isFormValid)
                     }
-                    .disabled(!isFormValid)
                     .padding(.horizontal, 20)
-                    .padding(.bottom, 20)
+                    .padding(.bottom, 34)
+                    .background(
+                        LinearGradient(
+                            gradient: Gradient(colors: [Color(.systemBackground).opacity(0), Color(.systemBackground)]),
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                        .frame(height: 100)
+                    )
                 }
             }
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    Button("取消") {
+                    Button(action: {
                         dismiss()
+                    }) {
+                        HStack(spacing: 4) {
+                            Image(systemName: "xmark")
+                                .font(.subheadline)
+                            Text("取消")
+                                .font(.subheadline)
+                        }
+                        .foregroundColor(.secondary)
                     }
                 }
             }
@@ -183,6 +283,11 @@ struct CreateTripView: View {
             Button("确定", role: .cancel) { }
         } message: {
             Text(alertMessage)
+        }
+        .fullScreenCover(isPresented: $showTripAxis) {
+            if let trip = createdTrip {
+                TripAxisView(tripStore: tripStore, trip: trip)
+            }
         }
     }
     
@@ -220,7 +325,8 @@ struct CreateTripView: View {
         )
         
         tripStore.addTrip(newTrip)
-        dismiss()
+        createdTrip = newTrip
+        showTripAxis = true
     }
 }
 
