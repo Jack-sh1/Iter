@@ -687,7 +687,7 @@ struct CreateTripView: View {
         isCreatingTrip = true
         
         // 使用模板系统生成行程
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+        Foundation.DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
             // 创建基础行程
             let newTrip = Trip(
                 destination: trimmedDestination,
