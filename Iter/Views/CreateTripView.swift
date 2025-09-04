@@ -35,7 +35,7 @@ struct CreateTripView: View {
     @State private var isSelectingDepartureDate = true
     
     // 模板系统
-    @StateObject private var templateStore = TemplateStore()
+    @StateObject private var templateStore = TemplateStore.shared
     
     // 热门目的地选项
     private let popularDestinations = [
