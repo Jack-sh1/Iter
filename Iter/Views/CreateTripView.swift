@@ -34,6 +34,9 @@ struct CreateTripView: View {
     @State private var showingDatePicker = false
     @State private var isSelectingDepartureDate = true
     
+    // 模板系统
+    @StateObject private var templateStore = TemplateStore()
+    
     // 热门目的地选项
     private let popularDestinations = [
         "东京, 日本", "首尔, 韩国", "曼谷, 泰国", "新加坡",
@@ -683,13 +686,35 @@ struct CreateTripView: View {
         // 开始加载状态
         isCreatingTrip = true
         
-        // 模拟生成行程的延迟
+        // 使用模板系统生成行程
         DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+            // 创建基础行程
             let newTrip = Trip(
                 destination: trimmedDestination,
                 departureDate: departureDate,
                 returnDate: returnDate
             )
+            
+            // 查找匹配的模板
+            let matchCriteria = TemplateMatchCriteria(
+                destination: trimmedDestination,
+                tripType: .leisure, // 默认为休闲游
+                departureNationality: .mainlandChina // 默认为中国大陆
+            )
+            
+            if let template = templateStore.getBestMatchTemplate(for: matchCriteria) {
+                // 从模板生成任务
+                let templateTasks = templateStore.createTasksFromTemplate(template, for: newTrip)
+                
+                // 将模板任务添加到行程中
+                for task in templateTasks {
+                    newTrip.addTask(task)
+                }
+                
+                print("✅ 已应用模板: \(template.name)，生成了 \(templateTasks.count) 个任务")
+            } else {
+                print("⚠️ 未找到匹配的模板，创建基础行程")
+            }
             
             tripStore.addTrip(newTrip)
             createdTrip = newTrip
