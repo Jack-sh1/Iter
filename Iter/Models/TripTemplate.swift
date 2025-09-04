@@ -39,8 +39,8 @@ enum DepartureNationality: String, CaseIterable, Codable {
     }
 }
 
-// MARK: - 任务优先级枚举
-enum TaskPriority: String, CaseIterable, Codable {
+// MARK: - 模板任务优先级枚举
+enum TemplatePriority: String, CaseIterable, Codable {
     case critical = "必须完成"
     case important = "重要"
     case recommended = "建议完成"
@@ -56,6 +56,15 @@ enum TaskPriority: String, CaseIterable, Codable {
         case .important: return 1
         case .recommended: return 2
         case .optional: return 3
+        }
+    }
+    
+    // 转换为Task的TaskPriority
+    var toTaskPriority: TaskPriority {
+        switch self {
+        case .critical, .important: return .high
+        case .recommended: return .medium
+        case .optional: return .low
         }
     }
 }
@@ -95,17 +104,17 @@ enum TaskCategory: String, CaseIterable, Codable {
 
 // MARK: - 任务模板数据结构
 struct TaskTemplate: Identifiable, Codable {
-    let id = UUID()
+    var id = UUID()
     let title: String
     let description: String
     let category: TaskCategory
-    let priority: TaskPriority
+    let priority: TemplatePriority
     let estimatedDays: Int // 建议提前多少天完成
     let guideContent: String? // 详细指南内容
     let referenceLinks: [String] // 参考链接
     let tips: [String] // 实用小贴士
     
-    init(title: String, description: String, category: TaskCategory, priority: TaskPriority, estimatedDays: Int, guideContent: String? = nil, referenceLinks: [String] = [], tips: [String] = []) {
+    init(title: String, description: String, category: TaskCategory, priority: TemplatePriority, estimatedDays: Int, guideContent: String? = nil, referenceLinks: [String] = [], tips: [String] = []) {
         self.title = title
         self.description = description
         self.category = category
@@ -117,9 +126,9 @@ struct TaskTemplate: Identifiable, Codable {
     }
 }
 
-// MARK: - 行程模板数据结构
+// MARK: - 行程模板结构体
 struct TripTemplate: Identifiable, Codable {
-    let id = UUID()
+    var id = UUID()
     let destination: String // 目的地
     let countryCode: String // 国家代码
     let tripTypes: [TripType] // 适用的旅行类型
@@ -128,7 +137,7 @@ struct TripTemplate: Identifiable, Codable {
     let createdAt: Date
     let updatedAt: Date
     
-    // 模板元信息
+    // 模板元数据
     let templateVersion: String
     let isActive: Bool
     let description: String?
@@ -166,7 +175,7 @@ struct TemplateMatchCriteria {
 extension TripTemplate {
     // 获取按优先级排序的任务模板
     var sortedTaskTemplates: [TaskTemplate] {
-        return taskTemplates.sorted { task1, task2 in
+        return taskTemplates.sorted { (task1, task2) in
             if task1.priority.sortOrder != task2.priority.sortOrder {
                 return task1.priority.sortOrder < task2.priority.sortOrder
             }
@@ -179,8 +188,8 @@ extension TripTemplate {
         return taskTemplates.filter { $0.category == category }
     }
     
-    // 获取特定优先级的任务模板
-    func taskTemplates(for priority: TaskPriority) -> [TaskTemplate] {
+    // 获取指定优先级的任务模板
+    func taskTemplates(for priority: TemplatePriority) -> [TaskTemplate] {
         return taskTemplates.filter { $0.priority == priority }
     }
     

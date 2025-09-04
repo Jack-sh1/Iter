@@ -118,6 +118,14 @@ class TemplateStore: ObservableObject {
         return findBestMatchUsingAlgorithm(destination: destination, candidates: matchingTemplates, tripType: tripType, departureNationality: departureNationality)
     }
     
+    /// 获取最佳匹配模板（使用匹配条件）
+    func getBestMatchTemplate(for criteria: TemplateMatchCriteria) -> TripTemplate? {
+        let matchingTemplates = findTemplates(matching: criteria)
+        
+        // 使用智能匹配算法
+        return findBestMatchUsingAlgorithm(destination: criteria.destination, candidates: matchingTemplates, tripType: criteria.tripType, departureNationality: criteria.departureNationality)
+    }
+    
     /// 智能模板匹配算法
     private func findBestMatchUsingAlgorithm(destination: String, candidates: [TripTemplate], tripType: TripType?, departureNationality: DepartureNationality?) -> TripTemplate? {
         guard !candidates.isEmpty else {
@@ -280,7 +288,7 @@ class TemplateStore: ObservableObject {
     }
     
     /// 映射模板优先级到任务优先级
-    private func mapPriorityToTaskPriority(_ templatePriority: TaskPriority) -> String {
+    private func mapPriorityToTaskPriority(_ templatePriority: TemplatePriority) -> String {
         switch templatePriority {
         case .critical:
             return "高"
