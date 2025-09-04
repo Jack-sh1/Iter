@@ -689,7 +689,7 @@ struct CreateTripView: View {
         // 使用模板系统生成行程
         let workItem = DispatchWorkItem {
             // 创建基础行程
-            let newTrip = Trip(
+            var newTrip = Trip(
                 destination: trimmedDestination,
                 departureDate: departureDate,
                 returnDate: returnDate
