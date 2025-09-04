@@ -93,7 +93,7 @@ class TemplateStore: ObservableObject {
     }
     
     /// 根据国家代码查找模板
-    func findTemplates(for countryCode: String) -> [TripTemplate] {
+    func findTemplates(byCountryCode countryCode: String) -> [TripTemplate] {
         return tripTemplates.filter { template in
             template.isActive && template.countryCode.lowercased() == countryCode.lowercased()
         }
@@ -123,7 +123,7 @@ class TemplateStore: ObservableObject {
         let matchingTemplates = findTemplates(matching: criteria)
         
         // 使用智能匹配算法
-        return findBestMatchUsingAlgorithm(destination: criteria.destination, candidates: matchingTemplates, tripType: criteria.tripType, departureNationality: criteria.departureNationality)
+        return findBestMatchUsingAlgorithm(destination: criteria.destination ?? "", candidates: matchingTemplates, tripType: criteria.tripType, departureNationality: criteria.departureNationality)
     }
     
     /// 智能模板匹配算法
@@ -272,32 +272,13 @@ class TemplateStore: ObservableObject {
             Task(
                 title: taskTemplate.title,
                 description: taskTemplate.description,
-                isCompleted: false,
-                dueDate: calculateDueDate(for: taskTemplate, tripStartDate: trip.startDate),
-                priority: mapPriorityToTaskPriority(taskTemplate.priority),
-                category: taskTemplate.category.rawValue,
-                tripId: trip.id
+                timeNode: .oneMonthBefore, // 默认设置为出发前1个月
+                priority: taskTemplate.priority.toTaskPriority
             )
         }
     }
     
-    /// 计算任务截止日期
-    private func calculateDueDate(for taskTemplate: TaskTemplate, tripStartDate: Date) -> Date? {
-        let calendar = Calendar.current
-        return calendar.date(byAdding: .day, value: -taskTemplate.estimatedDays, to: tripStartDate)
-    }
-    
-    /// 映射模板优先级到任务优先级
-    private func mapPriorityToTaskPriority(_ templatePriority: TemplatePriority) -> String {
-        switch templatePriority {
-        case .critical:
-            return "高"
-        case .important:
-            return "中"
-        case .recommended, .optional:
-            return "低"
-        }
-    }
+
     
     // MARK: - 初始化默认模板
     
