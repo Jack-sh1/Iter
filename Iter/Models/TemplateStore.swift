@@ -292,11 +292,9 @@ class TemplateStore: ObservableObject {
         isLoading = true
         
         // 异步加载默认模板
-        Task {
+        Task { @MainActor in
             await loadDefaultTemplates()
-            await MainActor.run {
-                self.isLoading = false
-            }
+            self.isLoading = false
         }
     }
     
