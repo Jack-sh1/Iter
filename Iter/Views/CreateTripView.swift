@@ -687,7 +687,7 @@ struct CreateTripView: View {
         isCreatingTrip = true
         
         // 使用模板系统生成行程
-        Foundation.DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+        let workItem = DispatchWorkItem {
             // 创建基础行程
             let newTrip = Trip(
                 destination: trimmedDestination,
@@ -698,8 +698,8 @@ struct CreateTripView: View {
             // 查找匹配的模板
             let matchCriteria = TemplateMatchCriteria(
                 destination: trimmedDestination,
-                tripType: .leisure, // 默认为休闲游
-                departureNationality: .mainlandChina // 默认为中国大陆
+                tripType: .freeTravel, // 默认为自由行
+                departureNationality: .chinaMainland // 默认为中国大陆
             )
             
             if let template = templateStore.getBestMatchTemplate(for: matchCriteria) {
@@ -721,6 +721,7 @@ struct CreateTripView: View {
             isCreatingTrip = false
             showTripAxis = true
         }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0, execute: workItem)
     }
 }
 
