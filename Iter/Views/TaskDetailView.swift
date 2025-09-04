@@ -11,6 +11,7 @@ struct TaskDetailView: View {
     let task: Task
     let trip: Trip
     @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject var tripStore: TripStore
     @State private var isCompleted: Bool
     
     init(task: Task, trip: Trip) {
@@ -24,7 +25,7 @@ struct TaskDetailView: View {
             ScrollView {
                 VStack(spacing: 24) {
                     // 任务头部信息
-                    TaskHeaderSection(task: task, trip: trip, isCompleted: $isCompleted)
+                    TaskHeaderSection(task: task, trip: trip, isCompleted: $isCompleted, onStatusChange: updateTaskStatus)
                     
                     // 主要内容区域
                     VStack(spacing: 20) {
@@ -73,10 +74,23 @@ struct TaskDetailView: View {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button(isCompleted ? "标记未完成" : "标记完成") {
                         isCompleted.toggle()
-                        // TODO: 更新任务状态到数据存储
+                        updateTaskStatus()
                     }
                     .foregroundColor(isCompleted ? .orange : .green)
                 }
+            }
+        }
+    }
+    
+    private func updateTaskStatus() {
+        // 找到对应的行程索引
+        if let tripIndex = tripStore.trips.firstIndex(where: { $0.id == trip.id }) {
+            // 找到对应的任务索引
+            if let taskIndex = tripStore.trips[tripIndex].tasks.firstIndex(where: { $0.id == task.id }) {
+                // 更新任务状态
+                tripStore.trips[tripIndex].tasks[taskIndex].isCompleted = isCompleted
+                // 保存到本地存储
+                tripStore.saveTrips()
             }
         }
     }
@@ -86,6 +100,7 @@ struct TaskHeaderSection: View {
     let task: Task
     let trip: Trip
     @Binding var isCompleted: Bool
+    let onStatusChange: () -> Void
     
     var body: some View {
         VStack(spacing: 16) {
@@ -93,6 +108,7 @@ struct TaskHeaderSection: View {
             HStack {
                 Button(action: {
                     isCompleted.toggle()
+                    onStatusChange()
                 }) {
                     Image(systemName: isCompleted ? "checkmark.circle.fill" : "circle")
                         .font(.title)
@@ -425,4 +441,5 @@ struct TipItem: View {
     )
     
     TaskDetailView(task: sampleTask, trip: sampleTrip)
+        .environmentObject(TripStore())
 }

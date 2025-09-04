@@ -310,6 +310,7 @@ struct TripCardView: View {
         }
         .sheet(isPresented: $showTripAxis) {
             TripAxisView(tripStore: tripStore, trip: trip)
+                .environmentObject(tripStore)
         }
     }
 }

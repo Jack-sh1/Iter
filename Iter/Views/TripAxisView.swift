@@ -14,15 +14,20 @@ struct TripAxisView: View {
     @State private var selectedTask: Task?
     @State private var showingTaskDetail = false
     
+    // 从tripStore中获取最新的trip数据
+    var currentTrip: Trip {
+        tripStore.trips.first { $0.id == trip.id } ?? trip
+    }
+    
     var body: some View {
         NavigationView {
             ScrollView {
                 VStack(spacing: 0) {
                     // 顶部行程信息
-                    TripHeaderView(trip: trip)
+                    TripHeaderView(trip: currentTrip)
                     
-                    // 时间轴内容
-                    TimelineView(trip: trip, selectedTask: $selectedTask, showingTaskDetail: $showingTaskDetail)
+                    // 时间轴视图
+                    TimelineView(trip: currentTrip, selectedTask: $selectedTask, showingTaskDetail: $showingTaskDetail)
                 }
             }
             .navigationTitle("")
@@ -50,7 +55,8 @@ struct TripAxisView: View {
         }
         .sheet(isPresented: $showingTaskDetail) {
             if let task = selectedTask {
-                TaskDetailView(task: task, trip: trip)
+                TaskDetailView(task: task, trip: currentTrip)
+                    .environmentObject(tripStore)
             }
         }
     }
@@ -296,46 +302,56 @@ struct TaskCardView: View {
     let task: Task
     let trip: Trip
     let onTap: () -> Void
+    @EnvironmentObject var tripStore: TripStore
+    
+    // 从tripStore中获取最新的任务数据
+    var currentTask: Task {
+        if let tripIndex = tripStore.trips.firstIndex(where: { $0.id == trip.id }),
+           let taskIndex = tripStore.trips[tripIndex].tasks.firstIndex(where: { $0.id == task.id }) {
+            return tripStore.trips[tripIndex].tasks[taskIndex]
+        }
+        return task
+    }
     
     var body: some View {
         Button(action: onTap) {
             HStack(spacing: 12) {
                 // 完成状态复选框
                 Button(action: {
-                    // TODO: 切换任务完成状态
+                    toggleTaskCompletion()
                 }) {
-                    Image(systemName: task.isCompleted ? "checkmark.circle.fill" : "circle")
+                    Image(systemName: currentTask.isCompleted ? "checkmark.circle.fill" : "circle")
                         .font(.title2)
-                        .foregroundColor(task.isCompleted ? .green : .gray)
+                        .foregroundColor(currentTask.isCompleted ? .green : .gray)
                 }
                 
                 VStack(alignment: .leading, spacing: 8) {
                     // 任务标题和优先级
                     HStack {
-                        Text(task.title)
+                        Text(currentTask.title)
                             .font(.headline)
                             .fontWeight(.medium)
                             .foregroundColor(.primary)
-                            .strikethrough(task.isCompleted)
+                            .strikethrough(currentTask.isCompleted)
                         
                         Spacer()
                         
                         // 优先级标签
-                        if task.priority != .medium {
-                            Text(task.priority.rawValue)
+                        if currentTask.priority != .medium {
+                            Text(currentTask.priority.rawValue)
                                 .font(.caption)
                                 .fontWeight(.medium)
                                 .foregroundColor(.white)
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 4)
-                                .background(priorityColor(task.priority))
+                                .background(priorityColor(currentTask.priority))
                                 .clipShape(Capsule())
                         }
                     }
                     
                     // 任务描述
-                    if !task.description.isEmpty {
-                        Text(task.description)
+                    if !currentTask.description.isEmpty {
+                        Text(currentTask.description)
                             .font(.subheadline)
                             .foregroundColor(.secondary)
                             .lineLimit(2)
@@ -343,7 +359,7 @@ struct TaskCardView: View {
                     
                     // 预计耗时和紧急程度
                     HStack {
-                        if let duration = task.estimatedDuration {
+                        if let duration = currentTask.estimatedDuration {
                             Label(duration, systemImage: "clock")
                                 .font(.caption)
                                 .foregroundColor(.secondary)
@@ -351,7 +367,7 @@ struct TaskCardView: View {
                         
                         Spacer()
                         
-                        let urgency = task.urgencyLevel(departureDate: trip.departureDate)
+                        let urgency = currentTask.urgencyLevel(departureDate: trip.departureDate)
                         if urgency != "正常" {
                             Text(urgency)
                                 .font(.caption)
@@ -369,7 +385,7 @@ struct TaskCardView: View {
             .background(Color(.systemBackground))
             .clipShape(RoundedRectangle(cornerRadius: 12))
             .shadow(color: .black.opacity(0.05), radius: 8, x: 0, y: 2)
-            .opacity(task.isCompleted ? 0.7 : 1.0)
+            .opacity(currentTask.isCompleted ? 0.7 : 1.0)
         }
         .buttonStyle(PlainButtonStyle())
     }
@@ -382,6 +398,19 @@ struct TaskCardView: View {
             return .orange
         case .low:
             return .gray
+        }
+    }
+    
+    private func toggleTaskCompletion() {
+        // 找到对应的行程索引
+        if let tripIndex = tripStore.trips.firstIndex(where: { $0.id == trip.id }) {
+            // 找到对应的任务索引
+            if let taskIndex = tripStore.trips[tripIndex].tasks.firstIndex(where: { $0.id == task.id }) {
+                // 切换任务状态
+                tripStore.trips[tripIndex].tasks[taskIndex].isCompleted.toggle()
+                // 保存到本地存储
+                tripStore.saveTrips()
+            }
         }
     }
 }

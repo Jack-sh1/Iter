@@ -287,6 +287,7 @@ struct CreateTripView: View {
         .fullScreenCover(isPresented: $showTripAxis) {
             if let trip = createdTrip {
                 TripAxisView(tripStore: tripStore, trip: trip)
+                    .environmentObject(tripStore)
             }
         }
     }

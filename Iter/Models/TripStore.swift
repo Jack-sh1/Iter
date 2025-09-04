@@ -31,7 +31,7 @@ class TripStore: ObservableObject {
     }
     
     // 保存到本地存储
-    private func saveTrips() {
+    func saveTrips() {
         if let encoded = try? JSONEncoder().encode(trips) {
             userDefaults.set(encoded, forKey: tripsKey)
         }
