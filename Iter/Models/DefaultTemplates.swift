@@ -74,14 +74,12 @@ struct DefaultTemplates {
         return TripTemplate(
             destination: "日本",
             countryCode: "JP",
-            tripTypes: [.leisure, .cultural, .business],
-            departureNationalities: [.chinese],
+            tripTypes: [.freeTravel, .businessTravel],
+            departureNationalities: [.chinaMainland],
             taskTemplates: tasks,
-            createdAt: Date(),
-            updatedAt: Date(),
+            description: "日本旅行完整指南，包含签证、交通、住宿等必要准备事项",
             templateVersion: "1.0",
-            isActive: true,
-            description: "日本旅行完整指南，包含签证、交通、住宿等必要准备事项"
+            isActive: true
         )
     }
     
@@ -148,14 +146,12 @@ struct DefaultTemplates {
         return TripTemplate(
             destination: "韩国",
             countryCode: "KR",
-            tripTypes: [.leisure, .cultural],
-            departureNationalities: [.chinese],
+            tripTypes: [.freeTravel, .familyTravel],
+            departureNationalities: [.chinaMainland],
             taskTemplates: tasks,
-            createdAt: Date(),
-            updatedAt: Date(),
+            description: "韩国旅行基础模板",
             templateVersion: "1.0",
-            isActive: true,
-            description: "韩国旅行基础模板"
+            isActive: true
         )
     }
     
@@ -180,14 +176,12 @@ struct DefaultTemplates {
         return TripTemplate(
             destination: "泰国",
             countryCode: "TH",
-            tripTypes: [.leisure, .cultural],
-            departureNationalities: [.chinese],
+            tripTypes: [.freeTravel, .familyTravel],
+            departureNationalities: [.chinaMainland],
             taskTemplates: tasks,
-            createdAt: Date(),
-            updatedAt: Date(),
+            description: "泰国旅行基础模板",
             templateVersion: "1.0",
-            isActive: true,
-            description: "泰国旅行基础模板"
+            isActive: true
         )
     }
     
@@ -212,14 +206,12 @@ struct DefaultTemplates {
         return TripTemplate(
             destination: "美国",
             countryCode: "US",
-            tripTypes: [.leisure, .business],
-            departureNationalities: [.chinese],
+            tripTypes: [.freeTravel, .businessTravel],
+            departureNationalities: [.chinaMainland],
             taskTemplates: tasks,
-            createdAt: Date(),
-            updatedAt: Date(),
+            description: "美国旅行基础模板",
             templateVersion: "1.0",
-            isActive: true,
-            description: "美国旅行基础模板"
+            isActive: true
         )
     }
     
@@ -244,14 +236,12 @@ struct DefaultTemplates {
         return TripTemplate(
             destination: "英国",
             countryCode: "GB",
-            tripTypes: [.leisure, .cultural],
-            departureNationalities: [.chinese],
+            tripTypes: [.freeTravel, .familyTravel],
+            departureNationalities: [.chinaMainland],
             taskTemplates: tasks,
-            createdAt: Date(),
-            updatedAt: Date(),
+            description: "英国旅行基础模板",
             templateVersion: "1.0",
-            isActive: true,
-            description: "英国旅行基础模板"
+            isActive: true
         )
     }
     
@@ -276,14 +266,12 @@ struct DefaultTemplates {
         return TripTemplate(
             destination: "新加坡",
             countryCode: "SG",
-            tripTypes: [.leisure, .business],
-            departureNationalities: [.chinese],
+            tripTypes: [.freeTravel, .businessTravel],
+            departureNationalities: [.chinaMainland],
             taskTemplates: tasks,
-            createdAt: Date(),
-            updatedAt: Date(),
+            description: "新加坡旅行基础模板",
             templateVersion: "1.0",
-            isActive: true,
-            description: "新加坡旅行基础模板"
+            isActive: true
         )
     }
     
@@ -308,14 +296,12 @@ struct DefaultTemplates {
         return TripTemplate(
             destination: "澳大利亚",
             countryCode: "AU",
-            tripTypes: [.leisure, .adventure],
-            departureNationalities: [.chinese],
+            tripTypes: [.freeTravel, .backpacking],
+            departureNationalities: [.chinaMainland],
             taskTemplates: tasks,
-            createdAt: Date(),
-            updatedAt: Date(),
+            description: "澳大利亚旅行基础模板",
             templateVersion: "1.0",
-            isActive: true,
-            description: "澳大利亚旅行基础模板"
+            isActive: true
         )
     }
     
@@ -340,14 +326,12 @@ struct DefaultTemplates {
         return TripTemplate(
             destination: "加拿大",
             countryCode: "CA",
-            tripTypes: [.leisure, .adventure],
-            departureNationalities: [.chinese],
+            tripTypes: [.freeTravel, .backpacking],
+            departureNationalities: [.chinaMainland],
             taskTemplates: tasks,
-            createdAt: Date(),
-            updatedAt: Date(),
+            description: "加拿大旅行基础模板",
             templateVersion: "1.0",
-            isActive: true,
-            description: "加拿大旅行基础模板"
+            isActive: true
         )
     }
     
@@ -444,14 +428,12 @@ struct DefaultTemplates {
         return TripTemplate(
             destination: destination,
             countryCode: countryCode,
-            tripTypes: [.leisure, .cultural],
-            departureNationalities: [.chinese],
+            tripTypes: [.freeTravel, .familyTravel],
+            departureNationalities: [.chinaMainland],
             taskTemplates: tasks,
-            createdAt: Date(),
-            updatedAt: Date(),
+            description: description,
             templateVersion: "1.0",
-            isActive: true,
-            description: description
+            isActive: true
         )
     }
 }
