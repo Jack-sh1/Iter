@@ -711,7 +711,7 @@ struct CreateTripView: View {
                     newTrip.addTask(task)
                 }
                 
-                print("✅ 已应用模板: \(template.destination)，生成了 \(templateTasks.count) 个任务")
+                print("✅ 已应用模板: \(template.name)，生成了 \(templateTasks.count) 个任务")
             } else {
                 print("⚠️ 未找到匹配的模板，创建基础行程")
             }

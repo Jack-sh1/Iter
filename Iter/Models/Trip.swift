@@ -44,14 +44,4 @@ struct Trip: Identifiable, Codable {
         let components = calendar.dateComponents([.day], from: Date(), to: departureDate)
         return components.day ?? 0
     }
-    
-    // 添加任务
-    mutating func addTask(_ task: Task) {
-        tasks.append(task)
-    }
-    
-    // 添加多个任务
-    mutating func addTasks(_ newTasks: [Task]) {
-        tasks.append(contentsOf: newTasks)
-    }
 }

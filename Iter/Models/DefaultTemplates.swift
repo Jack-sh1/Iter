@@ -386,12 +386,14 @@ struct DefaultTemplates {
         return TripTemplate(
             destination: "新西兰",
             countryCode: "NZ",
-            tripTypes: [.freeTravel, .backpacking],
-            departureNationalities: [.chinaMainland],
+            tripTypes: [.leisure, .adventure],
+            departureNationalities: [.chinese],
             taskTemplates: tasks,
-            description: "新西兰旅行基础模板",
+            createdAt: Date(),
+            updatedAt: Date(),
             templateVersion: "1.0",
-            isActive: true
+            isActive: true,
+            description: "新西兰旅行基础模板"
         )
     }
     
