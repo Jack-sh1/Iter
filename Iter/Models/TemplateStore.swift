@@ -9,6 +9,9 @@ import Foundation
 import SwiftUI
 import _Concurrency
 
+// 类型别名来避免与Swift Concurrency的Task冲突
+typealias IterTask = Task
+
 // MARK: - 模板存储管理类
 @MainActor
 class TemplateStore: ObservableObject {
@@ -268,9 +271,9 @@ class TemplateStore: ObservableObject {
     // MARK: - 任务模板操作
     
     /// 从模板创建实际任务
-    func createTasksFromTemplate(_ template: TripTemplate, for trip: Trip) -> [Task] {
+    func createTasksFromTemplate(_ template: TripTemplate, for trip: Trip) -> [IterTask] {
         return template.taskTemplates.map { taskTemplate in
-            Task(
+            IterTask(
                 title: taskTemplate.title,
                 description: taskTemplate.description,
                 timeNode: .oneMonthBefore, // 默认设置为出发前1个月
@@ -293,7 +296,7 @@ class TemplateStore: ObservableObject {
         isLoading = true
         
         // 异步加载默认模板
-        Task { @MainActor in
+        _Concurrency.Task {
             await loadDefaultTemplates()
             self.isLoading = false
         }

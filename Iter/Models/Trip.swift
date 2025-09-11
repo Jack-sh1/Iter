@@ -44,4 +44,21 @@ struct Trip: Identifiable, Codable {
         let components = calendar.dateComponents([.day], from: Date(), to: departureDate)
         return components.day ?? 0
     }
+    
+    // 添加任务到行程中
+    mutating func addTask(_ task: Task) {
+        tasks.append(task)
+    }
+    
+    // 移除任务
+    mutating func removeTask(at index: Int) {
+        guard index >= 0 && index < tasks.count else { return }
+        tasks.remove(at: index)
+    }
+    
+    // 更新任务状态
+    mutating func updateTask(at index: Int, with updatedTask: Task) {
+        guard index >= 0 && index < tasks.count else { return }
+        tasks[index] = updatedTask
+    }
 }
