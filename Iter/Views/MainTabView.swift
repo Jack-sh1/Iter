@@ -31,7 +31,7 @@ struct MainTabView: View {
                 .tag(1)
             
             // 我的页面
-            ProfileView(tripStore: tripStore)
+            ProfileView()
                 .tabItem {
                     Image(systemName: selectedTab == 2 ? "person.fill" : "person")
                     Text("我的")
@@ -53,8 +53,4 @@ struct MainTabView: View {
             CreateTripView(tripStore: tripStore)
         }
     }
-}
-
-#Preview {
-    MainTabView()
 }

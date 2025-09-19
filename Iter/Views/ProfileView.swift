@@ -8,163 +8,42 @@
 import SwiftUI
 
 struct ProfileView: View {
-    @ObservedObject var tripStore: TripStore
-    
-    private var backgroundGradient: LinearGradient {
-        LinearGradient(
-            gradient: Gradient(colors: [Color(.systemBackground), Color.blue.opacity(0.02)]),
-            startPoint: .top,
-            endPoint: .bottom
-        )
-    }
-    
-    private var completedTripsCount: Int {
-        tripStore.trips.filter { $0.isCompleted }.count
-    }
-    
-    private var totalTasksCount: Int {
-        tripStore.trips.flatMap { $0.tasks }.count
-    }
+    @StateObject private var userStore = UserStore.shared
+    @State private var showLoginView = false
+    @State private var showRegisterView = false
     
     var body: some View {
-        
         NavigationView {
-            ScrollView {
-                VStack(spacing: 24) {
-                    // 用户信息区域
-                    VStack(spacing: 16) {
-                        // 头像
-                        ZStack {
-                            let avatarGradient = LinearGradient(
-                                gradient: Gradient(colors: [Color.blue.opacity(0.1), Color.blue.opacity(0.05)]),
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                            
-                            Circle()
-                                .fill(avatarGradient)
-                                .frame(width: 80, height: 80)
-                            
-                            Image(systemName: "person.fill")
-                                .font(.system(size: 32, weight: .medium))
-                                .foregroundColor(.blue)
+            ZStack {
+                // 背景渐变
+                LinearGradient(
+                    gradient: Gradient(colors: [Color.blue.opacity(0.05), Color.white]),
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .ignoresSafeArea()
+                
+                if userStore.isLoggedIn {
+                    LoggedInProfileView()
+                } else {
+                    NotLoggedInProfileView(
+                        onLogin: {
+                            showLoginView = true
+                        },
+                        onRegister: {
+                            showRegisterView = true
                         }
-                        
-                        VStack(spacing: 6) {
-                            Text("旅行者")
-                                .font(.title2)
-                                .fontWeight(.bold)
-                                .foregroundColor(.primary)
-                            
-                            Text("探索世界，记录美好")
-                                .font(.subheadline)
-                                .foregroundColor(.secondary)
-                        }
-                        
-                        // 统计信息
-                        HStack(spacing: 24) {
-                            VStack(spacing: 4) {
-                                Text("\(tripStore.trips.count)")
-                                    .font(.title2)
-                                    .fontWeight(.bold)
-                                    .foregroundColor(.blue)
-                                Text("行程")
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
-                            }
-                            
-                            VStack(spacing: 4) {
-                                Text("\(completedTripsCount)")
-                                    .font(.title2)
-                                    .fontWeight(.bold)
-                                    .foregroundColor(.green)
-                                Text("已完成")
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
-                            }
-                            
-// 模拟网络请求延迟
-                            VStack(spacing: 4) {
-                                Text("\(totalTasksCount)")
-                                    .font(.title2)
-                                    .fontWeight(.bold)
-                                    .foregroundColor(.orange)
-                                Text("任务")
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
-                            }
-                        }
-                        .padding(.top, 8)
-                    }
-                    .padding(24)
-                    .background(Color(.systemBackground))
-                    .clipShape(RoundedRectangle(cornerRadius: 16))
-                    .shadow(color: .black.opacity(0.05), radius: 8, x: 0, y: 2)
-                    
-                    // 功能菜单
-                    VStack(spacing: 0) {
-                        ProfileMenuRow(
-                            icon: "gear",
-                            title: "设置",
-                            subtitle: "通知、隐私等",
-                            action: {}
-                        )
-                        
-                        Divider()
-                            .padding(.leading, 60)
-                        
-                        ProfileMenuRow(
-                            icon: "questionmark.circle",
-                            title: "帮助与反馈",
-                            subtitle: "使用指南、意见建议",
-                            action: {}
-                        )
-                        
-                        Divider()
-                            .padding(.leading, 60)
-                        
-                        ProfileMenuRow(
-                            icon: "info.circle",
-                            title: "关于我们",
-                            subtitle: "版本信息、开发团队",
-                            action: {}
-                        )
-                        
-                        Divider()
-                            .padding(.leading, 60)
-                        
-                        ProfileMenuRow(
-                            icon: "star",
-                            title: "评价应用",
-                            subtitle: "在App Store中评价",
-                            action: {}
-                        )
-                    }
-                    .background(Color(.systemBackground))
-                    .clipShape(RoundedRectangle(cornerRadius: 16))
-                    .shadow(color: .black.opacity(0.05), radius: 8, x: 0, y: 2)
-                    
-                    // 版本信息
-                    VStack(spacing: 8) {
-                        Text("Iter 旅行助手")
-                            .font(.subheadline)
-                            .fontWeight(.medium)
-                            .foregroundColor(.secondary)
-                        
-                        Text("版本 1.0.0")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                    }
-                    .padding(.top, 16)
-                    
-                    Spacer(minLength: 100)
+                    )
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 20)
             }
-            .navigationTitle("我的")
+            .navigationTitle("个人中心")
             .navigationBarTitleDisplayMode(.large)
-            .background(backgroundGradient)
+        }
+        .sheet(isPresented: $showLoginView) {
+            LoginView()
+        }
+        .sheet(isPresented: $showRegisterView) {
+            RegisterView()
         }
     }
 }
@@ -212,6 +91,200 @@ struct ProfileMenuRow: View {
     }
 }
 
-#Preview {
-    ProfileView(tripStore: TripStore())
+// 未登录状态的视图
+struct NotLoggedInProfileView: View {
+    let onLogin: () -> Void
+    let onRegister: () -> Void
+    
+    var body: some View {
+        VStack(spacing: 32) {
+            // 头部图标和标题
+            VStack(spacing: 20) {
+                ZStack {
+                    Circle()
+                        .fill(
+                            LinearGradient(
+                                gradient: Gradient(colors: [Color.blue.opacity(0.2), Color.blue.opacity(0.1)]),
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+                        .frame(width: 100, height: 100)
+                    
+                    Image(systemName: "person.circle")
+                        .font(.system(size: 50, weight: .light))
+                        .foregroundColor(.blue)
+                }
+                
+                VStack(spacing: 8) {
+                    Text("欢迎使用 Iter")
+                        .font(.title2)
+                        .fontWeight(.bold)
+                        .foregroundColor(.primary)
+                    
+                    Text("登录后享受完整的旅行规划体验")
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                        .multilineTextAlignment(.center)
+                }
+            }
+            .padding(.top, 40)
+            
+            // 登录和注册按钮
+            VStack(spacing: 16) {
+                Button(action: onLogin) {
+                    Text("登录")
+                        .font(.headline)
+                        .fontWeight(.semibold)
+                        .foregroundColor(.white)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 50)
+                        .background(
+                            LinearGradient(
+                                gradient: Gradient(colors: [Color.blue, Color.blue.opacity(0.8)]),
+                                startPoint: .leading,
+                                endPoint: .trailing
+                            )
+                        )
+                        .cornerRadius(12)
+                }
+                
+                Button(action: onRegister) {
+                    Text("注册新账户")
+                        .font(.subheadline)
+                        .fontWeight(.medium)
+                        .foregroundColor(.blue)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 44)
+                        .background(Color.blue.opacity(0.1))
+                        .cornerRadius(12)
+                }
+            }
+            .padding(.horizontal, 24)
+            
+            Spacer()
+        }
+    }
+}
+
+// 已登录状态的视图
+struct LoggedInProfileView: View {
+    @StateObject private var userStore = UserStore.shared
+    
+    var body: some View {
+        VStack(spacing: 24) {
+            // 用户信息头部
+            VStack(spacing: 16) {
+                // 头像
+                ZStack {
+                    Circle()
+                        .fill(
+                            LinearGradient(
+                                gradient: Gradient(colors: [Color.blue.opacity(0.3), Color.blue.opacity(0.1)]),
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+                        .frame(width: 80, height: 80)
+                    
+                    if let user = userStore.currentUser {
+                        Text(String(user.username.prefix(1)).uppercased())
+                            .font(.system(size: 32, weight: .semibold))
+                            .foregroundColor(.blue)
+                    } else {
+                        Image(systemName: "person.fill")
+                            .font(.system(size: 32, weight: .medium))
+                            .foregroundColor(.blue)
+                    }
+                }
+                
+                // 用户名和邮箱
+                VStack(spacing: 4) {
+                    if let user = userStore.currentUser {
+                        Text(user.username)
+                            .font(.title3)
+                            .fontWeight(.semibold)
+                            .foregroundColor(.primary)
+                        
+                        Text(user.email)
+                            .font(.subheadline)
+                            .foregroundColor(.secondary)
+                    }
+                }
+            }
+            .padding(.top, 20)
+            
+            // 功能菜单
+            VStack(spacing: 0) {
+                ProfileMenuRow(
+                    icon: "person.crop.circle",
+                    title: "个人信息",
+                    subtitle: "编辑个人资料"
+                ) {
+                    // 个人信息编辑
+                }
+                
+                Divider()
+                    .padding(.leading, 76)
+                
+                ProfileMenuRow(
+                    icon: "gear",
+                    title: "设置",
+                    subtitle: "应用偏好设置"
+                ) {
+                    // 设置页面
+                }
+                
+                Divider()
+                    .padding(.leading, 76)
+                
+                ProfileMenuRow(
+                    icon: "questionmark.circle",
+                    title: "帮助与反馈",
+                    subtitle: "获取帮助或提供反馈"
+                ) {
+                    // 帮助页面
+                }
+                
+                Divider()
+                    .padding(.leading, 76)
+                
+                ProfileMenuRow(
+                    icon: "rectangle.portrait.and.arrow.right",
+                    title: "退出登录",
+                    subtitle: "安全退出当前账户"
+                ) {
+                    userStore.logout()
+                }
+            }
+            .background(Color.white)
+            .cornerRadius(12)
+            .padding(.horizontal, 16)
+            
+            Spacer()
+        }
+    }
+}
+
+struct ProfileHeaderView: View {
+    var body: some View {
+        VStack(spacing: 20) {
+            // Profile header content
+            Text("个人信息")
+                .font(.title2)
+                .fontWeight(.semibold)
+        }
+        .padding()
+    }
+}
+
+struct ProfileContentView: View {
+    var body: some View {
+        VStack(spacing: 16) {
+            // Profile content
+            Text("个人设置")
+                .font(.headline)
+        }
+        .padding()
+    }
 }
