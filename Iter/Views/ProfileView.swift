@@ -170,6 +170,9 @@ struct NotLoggedInProfileView: View {
 // 已登录状态的视图
 struct LoggedInProfileView: View {
     @StateObject private var userStore = UserStore.shared
+    @State private var showUserProfileEdit = false
+    @State private var showSettings = false
+    @State private var showHelpFeedback = false
     
     var body: some View {
         VStack(spacing: 24) {
@@ -221,7 +224,7 @@ struct LoggedInProfileView: View {
                     title: "个人信息",
                     subtitle: "编辑个人资料"
                 ) {
-                    // 个人信息编辑
+                    showUserProfileEdit = true
                 }
                 
                 Divider()
@@ -232,7 +235,7 @@ struct LoggedInProfileView: View {
                     title: "设置",
                     subtitle: "应用偏好设置"
                 ) {
-                    // 设置页面
+                    showSettings = true
                 }
                 
                 Divider()
@@ -243,7 +246,7 @@ struct LoggedInProfileView: View {
                     title: "帮助与反馈",
                     subtitle: "获取帮助或提供反馈"
                 ) {
-                    // 帮助页面
+                    showHelpFeedback = true
                 }
                 
                 Divider()
@@ -262,6 +265,15 @@ struct LoggedInProfileView: View {
             .padding(.horizontal, 16)
             
             Spacer()
+        }
+        .sheet(isPresented: $showUserProfileEdit) {
+            UserProfileEditView()
+        }
+        .sheet(isPresented: $showSettings) {
+            SettingsView()
+        }
+        .sheet(isPresented: $showHelpFeedback) {
+            HelpFeedbackView()
         }
     }
 }
