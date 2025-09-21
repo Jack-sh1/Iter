@@ -601,7 +601,11 @@ struct CreateTripView: View {
                             Text("取消")
                                 .font(.subheadline)
                         }
-                        .foregroundColor(.secondary)
+                        .foregroundColor(.primary.opacity(0.7))
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(Color.gray.opacity(0.1))
+                        .cornerRadius(8)
                     }
                 }
             }
