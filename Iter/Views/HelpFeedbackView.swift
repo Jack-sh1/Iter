@@ -82,7 +82,7 @@ struct HelpContentView: View {
                     
                     FAQItem(
                         question: "如何修改个人信息？",
-                        answer: "进入个人中心，点击"个人信息\"即可编辑用户名和邮箱等信息。"
+                        answer: "进入个人中心，点击\"个人信息\"即可编辑用户名和邮箱等信息。"
                     )
                 }
                 
