@@ -15,8 +15,23 @@ extension Color {
     static let secondaryGradientEnd = Color(red: 1.0, green: 0.8, blue: 0.4)
     static let accentPink = Color(red: 1.0, green: 0.4, blue: 0.6)
     static let accentPurple = Color(red: 0.6, green: 0.4, blue: 1.0)
-    static let cardBackground = Color(.systemBackground)
+    static let cardBackground = Color.themeBackground
     static let softShadow = Color.black.opacity(0.1)
+    
+    // 深色模式适配的颜色
+    static var darkModeCardBackground: Color {
+        Color(UIColor { traitCollection in
+            traitCollection.userInterfaceStyle == .dark ? 
+                UIColor.systemGray6 : UIColor.systemBackground
+        })
+    }
+    
+    static var darkModeSecondaryBackground: Color {
+        Color(UIColor { traitCollection in
+            traitCollection.userInterfaceStyle == .dark ? 
+                UIColor.systemGray5 : UIColor.systemGray6
+        })
+    }
 }
 
 struct CreateTripView: View {
@@ -72,9 +87,9 @@ struct CreateTripView: View {
                                 // 背景渐变
                                 LinearGradient(
                                     gradient: Gradient(colors: [
-                                        Color.primaryGradientStart.opacity(0.1),
-                                        Color.primaryGradientEnd.opacity(0.05),
-                                        Color(.systemBackground)
+                                        Color.primaryGradientStart.opacity(0.08),
+                                        Color.primaryGradientEnd.opacity(0.04),
+                                        Color.darkModeCardBackground
                                     ]),
                                     startPoint: .topLeading,
                                     endPoint: .bottomTrailing
@@ -231,12 +246,12 @@ struct CreateTripView: View {
                                             }
                                         }
                                         .padding(.horizontal, 20)
-                                        .padding(.vertical, 20)
-                                        .background(
-                                            RoundedRectangle(cornerRadius: 16)
-                                                .fill(Color.cardBackground)
-                                                .shadow(color: Color.softShadow, radius: 8, x: 0, y: 4)
-                                        )
+                                    .padding(.vertical, 20)
+                                    .background(
+                                        RoundedRectangle(cornerRadius: 16)
+                                            .fill(Color.darkModeCardBackground)
+                                            .shadow(color: Color.black.opacity(0.05), radius: 8, x: 0, y: 2)
+                                    )
                                     }
                                     
                                     // 猜你喜欢
@@ -294,8 +309,8 @@ struct CreateTripView: View {
                                         .padding(.vertical, 20)
                                         .background(
                                             RoundedRectangle(cornerRadius: 16)
-                                                .fill(Color.cardBackground)
-                                                .shadow(color: Color.softShadow, radius: 8, x: 0, y: 4)
+                                                .fill(Color.darkModeCardBackground)
+                                                .shadow(color: Color.black.opacity(0.05), radius: 8, x: 0, y: 2)
                                         )
                                     }
                                     
@@ -350,12 +365,12 @@ struct CreateTripView: View {
                                         }
                                     }
                                     .padding(.horizontal, 20)
-                                    .padding(.vertical, 20)
-                                    .background(
-                                        RoundedRectangle(cornerRadius: 16)
-                                            .fill(Color.cardBackground)
-                                            .shadow(color: Color.softShadow, radius: 8, x: 0, y: 4)
-                                    )
+                                        .padding(.vertical, 20)
+                                        .background(
+                                            RoundedRectangle(cornerRadius: 16)
+                                                .fill(Color.darkModeCardBackground)
+                                                .shadow(color: Color.black.opacity(0.05), radius: 8, x: 0, y: 2)
+                                        )
                                 }
                             }
                             
@@ -419,13 +434,13 @@ struct CreateTripView: View {
                         .padding(.vertical, 16)
                         .background(
                             RoundedRectangle(cornerRadius: 16)
-                                .fill(Color.cardBackground)
+                                .fill(Color.darkModeCardBackground)
                                 .overlay(
                                     RoundedRectangle(cornerRadius: 16)
                                         .stroke(Color.primaryGradientStart.opacity(0.2), lineWidth: 1)
                                 )
                         )
-                        .shadow(color: Color.softShadow, radius: 6, x: 0, y: 3)
+                        .shadow(color: Color.black.opacity(0.05), radius: 6, x: 0, y: 3)
                         .scaleEffect(isSelectingDepartureDate && showingDatePicker ? 1.05 : 1.0)
                         .animation(.spring(response: 0.3, dampingFraction: 0.7), value: showingDatePicker)
                     }
@@ -465,46 +480,46 @@ struct CreateTripView: View {
                         .padding(.vertical, 16)
                         .background(
                             RoundedRectangle(cornerRadius: 16)
-                                .fill(Color.cardBackground)
+                                .fill(Color.darkModeCardBackground)
                                 .overlay(
                                     RoundedRectangle(cornerRadius: 16)
                                         .stroke(Color.primaryGradientEnd.opacity(0.2), lineWidth: 1)
                                 )
                         )
-                        .shadow(color: Color.softShadow, radius: 6, x: 0, y: 3)
+                        .shadow(color: Color.black.opacity(0.05), radius: 6, x: 0, y: 3)
                         .scaleEffect(!isSelectingDepartureDate && showingDatePicker ? 1.05 : 1.0)
                         .animation(.spring(response: 0.3, dampingFraction: 0.7), value: showingDatePicker)
                     }
                     .buttonStyle(PlainButtonStyle())
                 }
                                 
-                                // 行程时长显示
-                                if !destination.isEmpty {
-                                    let duration = Calendar.current.dateComponents([.day], from: departureDate, to: returnDate).day! + 1
-                                    HStack {
-                                        Image(systemName: "clock.fill")
-                                            .foregroundColor(.orange)
-                                            .scaleEffect(1.0)
-                                            .animation(.spring(response: 0.4, dampingFraction: 0.6).repeatCount(3, autoreverses: true), value: duration)
-                                        Text("行程时长: \(duration) 天")
-                                            .font(.subheadline)
-                                            .fontWeight(.medium)
-                                        Spacer()
-                                        Text(destination)
-                                            .font(.subheadline)
-                                            .fontWeight(.medium)
-                                            .foregroundColor(.blue)
-                                    }
-                                    .padding(12)
-                                    .background(Color.orange.opacity(0.1))
-                                    .clipShape(RoundedRectangle(cornerRadius: 10))
-                                    .scaleEffect(1.0)
-                                    .opacity(1.0)
-                                    .transition(.asymmetric(
-                                        insertion: .scale.combined(with: .opacity).animation(.spring(response: 0.5, dampingFraction: 0.7)),
-                                        removal: .scale.combined(with: .opacity).animation(.easeInOut(duration: 0.3))
-                                    ))
-                                }
+                                // 行程时长显示 - 隐藏
+                                // if !destination.isEmpty {
+                                //     let duration = Calendar.current.dateComponents([.day], from: departureDate, to: returnDate).day! + 1
+                                //     HStack {
+                                //         Image(systemName: "clock.fill")
+                                //             .foregroundColor(.orange)
+                                //             .scaleEffect(1.0)
+                                //             .animation(.spring(response: 0.4, dampingFraction: 0.6).repeatCount(3, autoreverses: true), value: duration)
+                                //         Text("行程时长: \(duration) 天")
+                                //             .font(.subheadline)
+                                //             .fontWeight(.medium)
+                                //         Spacer()
+                                //         Text(destination)
+                                //             .font(.subheadline)
+                                //             .fontWeight(.medium)
+                                //             .foregroundColor(.blue)
+                                //     }
+                                //     .padding(12)
+                                //     .background(Color.darkModeSecondaryBackground)
+                                //     .clipShape(RoundedRectangle(cornerRadius: 10))
+                                //     .scaleEffect(1.0)
+                                //     .opacity(1.0)
+                                //     .transition(.asymmetric(
+                                //         insertion: .scale.combined(with: .opacity).animation(.spring(response: 0.5, dampingFraction: 0.7)),
+                                //         removal: .scale.combined(with: .opacity).animation(.easeInOut(duration: 0.3))
+                                //     ))
+                                // }
                             }
                             
                             // 底部留白，为按钮预留空间
@@ -582,7 +597,7 @@ struct CreateTripView: View {
                 .padding(.bottom)
                 .background(
                     LinearGradient(
-                        gradient: Gradient(colors: [Color(.systemBackground).opacity(0.8), Color(.systemBackground)]),
+                        gradient: Gradient(colors: [Color.darkModeCardBackground.opacity(0.8), Color.darkModeCardBackground]),
                         startPoint: .top,
                         endPoint: .bottom
                     )
@@ -604,7 +619,7 @@ struct CreateTripView: View {
                         .foregroundColor(.primary.opacity(0.7))
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
-                        .background(Color.gray.opacity(0.1))
+                        .background(Color.darkModeCardBackground.opacity(0.8))
                         .cornerRadius(8)
                     }
                 }

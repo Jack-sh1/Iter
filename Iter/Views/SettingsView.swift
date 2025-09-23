@@ -2,8 +2,8 @@ import SwiftUI
 
 struct SettingsView: View {
     @Environment(\.presentationMode) var presentationMode
+    @StateObject private var themeManager = ThemeManager.shared
     @State private var notificationsEnabled = true
-    @State private var darkModeEnabled = false
     @State private var autoSyncEnabled = true
     @State private var showDeleteAccountAlert = false
     
@@ -35,21 +35,43 @@ struct SettingsView: View {
                 // 外观设置
                 Section(header: Text("外观设置")) {
                     HStack {
-                        Image(systemName: "moon")
+                        Image(systemName: themeManager.isDarkMode ? "moon.fill" : "moon")
                             .foregroundColor(.blue)
                             .font(.title2)
                         
                         VStack(alignment: .leading, spacing: 2) {
                             Text("深色模式")
                                 .font(.body)
-                            Text("使用深色主题界面")
+                            Text(themeManager.currentTheme.displayName)
                                 .font(.caption)
                                 .foregroundColor(.secondary)
                         }
                         
                         Spacer()
                         
-                        Toggle("", isOn: $darkModeEnabled)
+                        Menu {
+                            ForEach(AppTheme.allCases, id: \.self) { theme in
+                                Button(action: {
+                                    themeManager.setTheme(theme)
+                                }) {
+                                    HStack {
+                                        Text(theme.displayName)
+                                        if themeManager.currentTheme == theme {
+                                            Image(systemName: "checkmark")
+                                        }
+                                    }
+                                }
+                            }
+                        } label: {
+                            HStack(spacing: 4) {
+                                Text(themeManager.currentTheme.displayName)
+                                    .foregroundColor(.secondary)
+                                    .font(.subheadline)
+                                Image(systemName: "chevron.up.chevron.down")
+                                    .foregroundColor(.secondary)
+                                    .font(.caption2)
+                            }
+                        }
                     }
                     .padding(.vertical, 4)
                 }

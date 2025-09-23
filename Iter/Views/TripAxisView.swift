@@ -244,7 +244,7 @@ struct TimelineNodeView: View {
                         .frame(width: 16, height: 16)
                     
                     Circle()
-                        .fill(Color.white)
+                        .fill(Color.themeBackground)
                         .frame(width: 8, height: 8)
                 }
                 

@@ -17,10 +17,10 @@ struct ProfileView: View {
             ZStack {
                 // 背景渐变
                 LinearGradient(
-                    gradient: Gradient(colors: [Color.blue.opacity(0.05), Color.white]),
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
+                gradient: Gradient(colors: [Color.blue.opacity(0.05), Color.themeBackground]),
+                startPoint: .top,
+                endPoint: .bottom
+            )
                 .ignoresSafeArea()
                 
                 if userStore.isLoggedIn {
@@ -260,7 +260,7 @@ struct LoggedInProfileView: View {
                     userStore.logout()
                 }
             }
-            .background(Color.white)
+            .background(Color.themeBackground)
             .cornerRadius(12)
             .padding(.horizontal, 16)
             
