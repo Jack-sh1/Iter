@@ -84,87 +84,57 @@ struct CreateTripView: View {
                         // 顶部标题区域
                         VStack(spacing: 0) {
                             ZStack {
-                                // 背景渐变
+                                // 简化的背景渐变
                                 LinearGradient(
                                     gradient: Gradient(colors: [
-                                        Color.primaryGradientStart.opacity(0.08),
-                                        Color.primaryGradientEnd.opacity(0.04),
-                                        Color.darkModeCardBackground
+                                        Color.blue.opacity(0.05),
+                                        Color(.systemBackground)
                                     ]),
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
+                                    startPoint: .top,
+                                    endPoint: .bottom
                                 )
                                 
-                                // 装饰性圆圈
-                                VStack {
-                                    HStack {
-                                        Spacer()
-                                        Circle()
-                                            .fill(Color.primaryGradientStart.opacity(0.1))
-                                            .frame(width: 120, height: 120)
-                                            .blur(radius: 20)
-                                            .offset(x: 40, y: -20)
-                                    }
-                                    Spacer()
-                                }
-                                
                                 VStack(spacing: 20) {
-                                    Spacer(minLength: 50)
+                                    Spacer(minLength: 40)
                                     
-                                    // 图标和标题
+                                    // 简化的图标设计
                                     VStack(spacing: 16) {
                                         ZStack {
-                                            // 外层光晕
                                             Circle()
-                                                .fill(Color.primaryGradientStart.opacity(0.2))
-                                                .frame(width: 100, height: 100)
-                                                .blur(radius: 10)
-                                            
-                                            // 主圆圈
-                                            Circle()
-                                                .fill(LinearGradient(
-                                                    gradient: Gradient(colors: [Color.primaryGradientStart, Color.primaryGradientEnd]),
-                                                    startPoint: .topLeading,
-                                                    endPoint: .bottomTrailing
-                                                ))
+                                                .fill(Color.blue)
                                                 .frame(width: 80, height: 80)
-                                                .shadow(color: Color.primaryGradientStart.opacity(0.3), radius: 10, x: 0, y: 5)
                                             
                                             Image(systemName: "airplane.departure")
                                                 .font(.system(size: 32, weight: .medium))
                                                 .foregroundColor(.white)
                                         }
                                         
-                                        VStack(spacing: 8) {
+                                        VStack(spacing: 12) {
                                             Text("创建新行程")
-                                                .font(.largeTitle)
+                                                .font(.title)
                                                 .fontWeight(.bold)
-                                                .foregroundStyle(LinearGradient(
-                                                    gradient: Gradient(colors: [Color.primaryGradientStart, Color.primaryGradientEnd]),
-                                                    startPoint: .leading,
-                                                    endPoint: .trailing
-                                                ))
+                                                .foregroundColor(.primary)
                                             
                                             Text("填写基本信息，开始你的旅行规划")
-                                                .font(.body)
+                                                .font(.subheadline)
                                                 .foregroundColor(.secondary)
                                                 .multilineTextAlignment(.center)
                                         }
                                     }
                                     
-                                    Spacer(minLength: 50)
+                                    Spacer(minLength: 40)
                                 }
                             }
                         }
                         .frame(maxWidth: .infinity)
-                        .frame(height: 280)
+                        .frame(height: 240)
                         
                         // 表单区域
                         VStack(spacing: 32) {
                             // 目的地输入区域
                             VStack(alignment: .leading, spacing: 20) {
                                 HStack {
-                                    Image(systemName: "location.fill")
+                                    Image(systemName: "airplane.departure")
                                         .foregroundColor(.blue)
                                         .font(.title3)
                                     Text("目的地")
@@ -173,24 +143,27 @@ struct CreateTripView: View {
                                         .foregroundColor(.primary)
                                 }
                                 
-                                // 简化的输入框设计
-                                VStack(alignment: .leading, spacing: 0) {
+                                // 改进的输入框设计
+                                HStack {
+                                    Image(systemName: "magnifyingglass")
+                                        .foregroundColor(.secondary)
+                                        .font(.system(size: 16))
+                                    
                                     TextField("请输入目的地城市", text: $destination)
                                         .font(.body)
-                                        .padding(.vertical, 16)
-                                        .padding(.horizontal, 4)
-                                        .background(Color.clear)
-                                        .scaleEffect(destination.isEmpty ? 1.0 : 1.02)
-                                        .animation(.spring(response: 0.3, dampingFraction: 0.7), value: destination.isEmpty)
-                                    
-                                    // 底线设计
-                                    Rectangle()
-                                        .fill(destination.isEmpty ? Color(.systemGray4) : Color.blue)
-                                        .frame(height: destination.isEmpty ? 1 : 2)
-                                        .animation(.easeInOut(duration: 0.2), value: destination.isEmpty)
-                                        .shadow(color: destination.isEmpty ? Color.clear : Color.blue.opacity(0.3), radius: destination.isEmpty ? 0 : 4, x: 0, y: destination.isEmpty ? 0 : 2)
-                                        .animation(.easeInOut(duration: 0.3), value: destination.isEmpty)
+                                        .textFieldStyle(PlainTextFieldStyle())
                                 }
+                                .padding(.horizontal, 16)
+                                .padding(.vertical, 14)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 12)
+                                        .fill(Color(.systemGray6))
+                                        .overlay(
+                                            RoundedRectangle(cornerRadius: 12)
+                                                .stroke(destination.isEmpty ? Color.clear : Color.blue, lineWidth: 2)
+                                        )
+                                )
+                                .animation(.easeInOut(duration: 0.2), value: destination.isEmpty)
                                 
                                 // 智能推荐区域
                                 VStack(alignment: .leading, spacing: 20) {
@@ -258,15 +231,9 @@ struct CreateTripView: View {
                                     if !personalizedRecommendations.isEmpty {
                                         VStack(alignment: .leading, spacing: 16) {
                                             HStack {
-                                                ZStack {
-                                                    Circle()
-                                                        .fill(Color.accentPink.opacity(0.15))
-                                                        .frame(width: 32, height: 32)
-                                                    
-                                                    Image(systemName: "heart.fill")
-                                                        .foregroundColor(.accentPink)
-                                                        .font(.system(size: 16, weight: .medium))
-                                                }
+                                                Image(systemName: "heart.fill")
+                                                    .foregroundColor(.pink)
+                                                    .font(.system(size: 18, weight: .medium))
                                                 
                                                 Text("猜你喜欢")
                                                     .font(.headline)
@@ -283,25 +250,25 @@ struct CreateTripView: View {
                                                         Text(dest.components(separatedBy: ",").first ?? dest)
                                                             .font(.subheadline)
                                                             .fontWeight(.medium)
-                                                            .foregroundColor(destination == dest ? .white : .accentPink)
+                                                            .foregroundColor(destination == dest ? .white : .pink)
                                                             .padding(.horizontal, 16)
                                                             .padding(.vertical, 12)
+                                                            .frame(maxWidth: .infinity)
                                                             .background(
-                                                                RoundedRectangle(cornerRadius: 20)
+                                                                RoundedRectangle(cornerRadius: 16)
                                                                     .fill(destination == dest ? 
-                                                                        LinearGradient(gradient: Gradient(colors: [Color.accentPink, Color.accentPink.opacity(0.8)]), startPoint: .leading, endPoint: .trailing) :
-                                                                        LinearGradient(gradient: Gradient(colors: [Color.accentPink.opacity(0.1), Color.accentPink.opacity(0.05)]), startPoint: .leading, endPoint: .trailing)
-                                                                    )
-                                                                    .overlay(
-                                                                        RoundedRectangle(cornerRadius: 20)
-                                                                            .stroke(Color.accentPink.opacity(0.3), lineWidth: 1)
+                                                                        Color.pink :
+                                                                        Color.pink.opacity(0.1)
                                                                     )
                                                             )
-                                                            .shadow(color: destination == dest ? Color.accentPink.opacity(0.3) : Color.softShadow, radius: destination == dest ? 8 : 4, x: 0, y: destination == dest ? 4 : 2)
+                                                            .overlay(
+                                                                RoundedRectangle(cornerRadius: 16)
+                                                                    .stroke(Color.pink.opacity(0.3), lineWidth: 1)
+                                                            )
                                                     }
                                                     .buttonStyle(PlainButtonStyle())
                                                     .scaleEffect(destination == dest ? 1.05 : 1.0)
-                                                    .animation(.spring(response: 0.3, dampingFraction: 0.7), value: destination)
+                                                    .animation(.spring(response: 0.3, dampingFraction: 0.6), value: destination == dest)
                                                 }
                                             }
                                         }
@@ -538,55 +505,36 @@ struct CreateTripView: View {
                                 ProgressView()
                                     .progressViewStyle(CircularProgressViewStyle(tint: .white))
                                     .scaleEffect(0.9)
+                                Text("正在生成中...")
+                                    .font(.headline)
+                                    .fontWeight(.bold)
                             } else {
-                                ZStack {
-                                    Circle()
-                                        .fill(Color.white.opacity(0.2))
-                                        .frame(width: 32, height: 32)
-                                    
-                                    Image(systemName: "sparkles")
-                                        .font(.system(size: 20, weight: .semibold))
-                                        .foregroundColor(.white)
-                                }
+                                Image(systemName: "plus")
+                                    .font(.system(size: 20, weight: .semibold))
+                                    .foregroundColor(.white)
+                                
+                                Text("生成我的行程轴")
+                                    .font(.headline)
+                                    .fontWeight(.bold)
                             }
-                            
-                            Text(isCreatingTrip ? "正在生成中..." : "生成我的行程轴")
-                                .font(.headline)
-                                .fontWeight(.bold)
                         }
                         .foregroundColor(.white)
                         .frame(maxWidth: .infinity)
                         .frame(height: 56)
                         .background(
-                            ZStack {
-                                // 主渐变背景
-                                LinearGradient(
-                                    gradient: Gradient(colors: (isFormValid && !isCreatingTrip) ? [Color.primaryGradientStart, Color.primaryGradientEnd] : [Color.gray, Color.gray.opacity(0.8)]),
-                                    startPoint: .leading,
-                                    endPoint: .trailing
-                                )
-                                
-                                // 光泽效果
-                                LinearGradient(
-                                    gradient: Gradient(colors: [Color.white.opacity(0.3), Color.clear]),
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                )
-                            }
-                        )
-                        .clipShape(RoundedRectangle(cornerRadius: 20))
-                        .shadow(color: (isFormValid && !isCreatingTrip) ? Color.primaryGradientStart.opacity(0.4) : .clear, radius: 12, x: 0, y: 6)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 20)
-                                .stroke(
+                            RoundedRectangle(cornerRadius: 16)
+                                .fill(
                                     LinearGradient(
-                                        gradient: Gradient(colors: [Color.white.opacity(0.3), Color.clear]),
-                                        startPoint: .topLeading,
-                                        endPoint: .bottomTrailing
-                                    ),
-                                    lineWidth: 1
+                                        gradient: Gradient(colors: (isFormValid && !isCreatingTrip) ? 
+                                            [Color.blue, Color.blue.opacity(0.8)] : 
+                                            [Color.gray, Color.gray.opacity(0.8)]
+                                        ),
+                                        startPoint: .leading,
+                                        endPoint: .trailing
+                                    )
                                 )
                         )
+                        .shadow(color: (isFormValid && !isCreatingTrip) ? Color.blue.opacity(0.3) : .clear, radius: 8, x: 0, y: 4)
                     }
                     .disabled(!isFormValid || isCreatingTrip)
                     .scaleEffect((isFormValid && !isCreatingTrip) ? 1.0 : 0.98)
@@ -603,24 +551,21 @@ struct CreateTripView: View {
                     )
                 )
             }
-            .navigationTitle("")
+            .navigationTitle("创建新行程")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button(action: {
                         dismiss()
                     }) {
-                        HStack(spacing: 4) {
-                            Image(systemName: "xmark")
-                                .font(.subheadline)
-                            Text("取消")
-                                .font(.subheadline)
+                        HStack(spacing: 6) {
+                            Image(systemName: "chevron.left")
+                                .font(.system(size: 16, weight: .medium))
+                            Text("返回")
+                                .font(.body)
+                                .fontWeight(.medium)
                         }
-                        .foregroundColor(.primary.opacity(0.7))
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(Color.darkModeCardBackground.opacity(0.8))
-                        .cornerRadius(8)
+                        .foregroundColor(.blue)
                     }
                 }
             }

@@ -9,8 +9,6 @@ import SwiftUI
 
 struct ProfileView: View {
     @StateObject private var userStore = UserStore.shared
-    @State private var showLoginView = false
-    @State private var showRegisterView = false
     
     var body: some View {
         NavigationView {
@@ -23,27 +21,10 @@ struct ProfileView: View {
             )
                 .ignoresSafeArea()
                 
-                if userStore.isLoggedIn {
-                    LoggedInProfileView()
-                } else {
-                    NotLoggedInProfileView(
-                        onLogin: {
-                            showLoginView = true
-                        },
-                        onRegister: {
-                            showRegisterView = true
-                        }
-                    )
-                }
+                LoggedInProfileView()
             }
             .navigationTitle("个人中心")
             .navigationBarTitleDisplayMode(.large)
-        }
-        .sheet(isPresented: $showLoginView) {
-            LoginView()
-        }
-        .sheet(isPresented: $showRegisterView) {
-            RegisterView()
         }
     }
 }

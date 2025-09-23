@@ -9,7 +9,6 @@ import SwiftUI
 
 struct LoginView: View {
     @StateObject private var userStore = UserStore.shared
-    @Environment(\.dismiss) private var dismiss
     
     @State private var email: String = ""
     @State private var password: String = ""
@@ -156,6 +155,9 @@ struct LoginView: View {
                                     ProgressView()
                                         .progressViewStyle(CircularProgressViewStyle(tint: .white))
                                         .scaleEffect(0.8)
+                                    Text("正在登录...")
+                                        .font(.headline)
+                                        .fontWeight(.semibold)
                                 } else {
                                     Text("登录")
                                         .font(.headline)
@@ -242,14 +244,7 @@ struct LoginView: View {
                 .padding(.bottom, 20)
             }
             .navigationTitle("")
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") {
-                        dismiss()
-                    }
-                    .foregroundColor(.blue)
-                }
-            }
+            .navigationBarHidden(true)
         }
         .sheet(isPresented: $showRegisterView) {
             RegisterView()
@@ -263,9 +258,8 @@ struct LoginView: View {
         _Concurrency.Task {
             let success = await userStore.login(email: email, password: password)
             
-            if success {
-                dismiss()
-            }
+            // 登录成功后不需要手动dismiss，因为ContentView会自动切换到MainTabView
+            // 如果登录失败，保持在登录页面显示错误信息
         }
     }
 }

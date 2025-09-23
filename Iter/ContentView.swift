@@ -8,8 +8,17 @@
 import SwiftUI
 
 struct ContentView: View {
+    @StateObject private var userStore = UserStore.shared
+    
     var body: some View {
-        MainTabView()
+        Group {
+            if userStore.isLoggedIn {
+                MainTabView()
+            } else {
+                LoginView()
+            }
+        }
+        .animation(.easeInOut(duration: 0.3), value: userStore.isLoggedIn)
     }
 }
 
