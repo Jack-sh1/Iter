@@ -48,9 +48,6 @@ class UserStore: ObservableObject {
         isLoading = true
         errorMessage = nil
         
-        // 模拟网络请求延迟
-        try? await _Concurrency.Task.sleep(nanoseconds: 1_500_000_000)
-        
         // 验证输入
         guard !username.isEmpty, !email.isEmpty, !password.isEmpty else {
             errorMessage = "请填写完整信息"
@@ -70,32 +67,40 @@ class UserStore: ObservableObject {
             return false
         }
         
-        // 检查用户名是否已存在（模拟）
-        if username.lowercased() == "admin" {
-            errorMessage = "用户名已存在"
+        do {
+            // 调用真实API
+            let authResponse = try await NetworkManager.shared.register(
+                username: username,
+                email: email,
+                password: password
+            )
+            
+            // 更新用户状态
+            currentUser = authResponse.user
+            isLoggedIn = true
+            
+            // 保存到本地存储
+            saveUserToStorage()
+            
+            isLoading = false
+            return true
+            
+        } catch {
+            // 处理API错误
+            if let networkError = error as? NetworkError {
+                errorMessage = networkError.localizedDescription
+            } else {
+                errorMessage = "注册失败，请稍后重试"
+            }
             isLoading = false
             return false
         }
-        
-        // 创建新用户
-        let newUser = User(username: username, email: email)
-        currentUser = newUser
-        isLoggedIn = true
-        
-        // 保存到本地存储
-        saveUserToStorage()
-        
-        isLoading = false
-        return true
     }
     
     // MARK: - 用户登录
     func login(email: String, password: String) async -> Bool {
         isLoading = true
         errorMessage = nil
-        
-        // 模拟网络请求延迟
-        try? await _Concurrency.Task.sleep(nanoseconds: 1_000_000_000)
         
         // 验证输入
         guard !email.isEmpty, !password.isEmpty else {
@@ -110,35 +115,56 @@ class UserStore: ObservableObject {
             return false
         }
         
-        // 模拟登录验证
-        if email == "test@example.com" && password == "123456" {
-            let user = User(username: "测试用户", email: email)
-            currentUser = user
-            isLoggedIn = true
+        do {
+            // 调用真实API
+            let authResponse = try await NetworkManager.shared.login(
+                email: email,
+                password: password
+            )
             
-            // 更新最后登录时间
-            currentUser?.lastLoginAt = Date()
+            // 更新用户状态
+            currentUser = authResponse.user
+            isLoggedIn = true
             
             // 保存到本地存储
             saveUserToStorage()
             
             isLoading = false
             return true
-        } else {
-            errorMessage = "邮箱或密码错误"
+            
+        } catch {
+            // 处理API错误
+            if let networkError = error as? NetworkError {
+                errorMessage = networkError.localizedDescription
+            } else {
+                errorMessage = "登录失败，请稍后重试"
+            }
             isLoading = false
             return false
         }
     }
     
     // MARK: - 用户登出
-    func logout() {
+    func logout() async {
+        isLoading = true
+        
+        do {
+            // 调用API登出
+            try await NetworkManager.shared.logout()
+        } catch {
+            // 即使API调用失败，也要清除本地状态
+            print("登出API调用失败: \(error.localizedDescription)")
+        }
+        
+        // 清除本地状态
         currentUser = nil
         isLoggedIn = false
         errorMessage = nil
         
         // 清除本地存储
         UserDefaults.standard.removeObject(forKey: userDefaultsKey)
+        
+        isLoading = false
     }
     
     // MARK: - 更新用户信息

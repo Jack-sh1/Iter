@@ -8,20 +8,40 @@
 import Foundation
 
 struct Trip: Identifiable, Codable {
-    let id = UUID()
+    let id: UUID
     var destination: String
     var departureDate: Date
     var returnDate: Date
     var createdAt: Date
     var tasks: [Task]
     var isCompleted: Bool = false
+    var travelers: Int
+    var budget: Double?
+    var preferences: [String]
     
     init(destination: String, departureDate: Date, returnDate: Date) {
+        self.id = UUID()
         self.destination = destination
         self.departureDate = departureDate
         self.returnDate = returnDate
         self.createdAt = Date()
         self.tasks = TaskTemplateGenerator.generateTasks(for: destination)
+        self.travelers = 1
+        self.budget = nil
+        self.preferences = []
+    }
+    
+    init(id: String, destination: String, departureDate: Date, returnDate: Date, travelers: Int, budget: Double? = nil, preferences: [String] = [], tasks: [Task] = [], isCompleted: Bool = false) {
+        self.id = UUID(uuidString: id) ?? UUID()
+        self.destination = destination
+        self.departureDate = departureDate
+        self.returnDate = returnDate
+        self.createdAt = Date()
+        self.travelers = travelers
+        self.budget = budget
+        self.preferences = preferences
+        self.tasks = tasks.isEmpty ? TaskTemplateGenerator.generateTasks(for: destination) : tasks
+        self.isCompleted = isCompleted
     }
     
     // 计算行程天数

@@ -238,7 +238,9 @@ struct LoggedInProfileView: View {
                     title: "退出登录",
                     subtitle: "安全退出当前账户"
                 ) {
-                    userStore.logout()
+                    _Concurrency.Task {
+                        await userStore.logout()
+                    }
                 }
             }
             .background(Color.themeBackground)

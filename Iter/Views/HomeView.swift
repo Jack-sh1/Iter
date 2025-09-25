@@ -492,7 +492,9 @@ struct TripCardView: View {
         .buttonStyle(PlainButtonStyle())
         .contextMenu {
             Button("删除", role: .destructive) {
-                tripStore.deleteTrip(trip)
+                _Concurrency.Task {
+                    await tripStore.deleteTrip(trip)
+                }
             }
         }
         .sheet(isPresented: $showTripAxis) {
